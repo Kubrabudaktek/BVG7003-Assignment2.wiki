@@ -62,7 +62,46 @@ The automated workflow generates:
 Logs allow users to identify the analytical
 stage at which a problem occurred.
 
-They also provide evidence of successful
+| Pipeline step | Log file |
+|---|---|
+| All steps | logs/pipeline.log |
+| Parameters and versions | logs/parameters.txt, logs/software_versions.txt |
+| STEP 1 Raw QC | logs/fastqc_raw.log |
+| STEP 2 Reference indexing | logs/reference_bwa.log |
+| STEP 3 Demultiplexing | logs/sabre.log |
+| STEP 4 Trimming | `logs/cutadapt/<sample>.log` |
+| STEP 5 Post-trimming QC | logs/fastqc_trimmed.log, logs/multiqc.log |
+| STEP 6 Alignment | `logs/bwa/<sample>.log`, `logs/samtools/<sample>.sort.log` |
+| STEP 7 Variant calling | logs/bcftools/mpileup.log, logs/bcftools/call.log |
+| STEP 8 Normalization | logs/bcftools/normalization.log |
+| STEP 10 Genotype masking | logs/bcftools/genotype_masking.log |
+| STEP 12 Validation | logs/bcftools/validation.log |
+| STEP 13 Annotation | logs/snpeff/annotation.log |
+
+## Pipeline Error Messages
+
+Explicit pipeline error messages begin with `ERROR:`.
+External tools and Python can report errors in other formats.
+Early checks may fail before the main log is created.
+
+| Message | Cause | Solution |
+|---|---|---|
+| Required software not found: TOOL | Environment not active or tool missing | Activate varcall; install Sabre |
+| Missing helper script: NAME | scripts/ directory missing | Use a complete clone of the repository |
+| FASTQ / Barcode / Reference file not found or empty | Wrong input path | Check the relative path |
+| Output directory already exists | Overwrite protection | Use a new --output directory |
+| Missing value for OPTION / Unknown argument | Command line error | Check ./pipeline.sh --help |
+| Phred encoding must be 33 or 64 | Invalid --phred value | Use 33 or 64 |
+| Invalid barcode row / barcode / sample filename | Malformed barcode table | Two columns: barcode and name.fq |
+| Duplicate barcode / Invalid or duplicate sample | Repeated barcode table entries | Make entries unique |
+| Ambiguous barcode pair | Barcodes too similar for the mismatch setting | Use --mismatch 0 or correct barcodes |
+| No demultiplexed reads for SAMPLE | No read matched the barcode | Check barcode sequence and logs/sabre.log |
+| Invalid Phred+64 quality character | Incorrect encoding assumption or invalid input | Verify the original encoding and input validity |
+| SnpEff database not found | Database not built or wrong path | Build the database (page 09) |
+| Annotation integrity failure | SnpEff changed variant or genotype columns | Inspect logs/snpeff/annotation.log |
+| Pipeline failed at line N | A command returned an error | Read the log of the last STEP shown |
+
+The logs also provide evidence of successful
 pipeline execution.
 
 ## Common Troubleshooting Commands

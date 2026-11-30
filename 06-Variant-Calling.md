@@ -86,6 +86,7 @@ The output VCF was indexed using BCFtools.
 | Minimum base quality | 20 | Exclude low-quality bases |
 | Maximum base quality | 30 | Limit extremely high base quality values |
 | Maximum pileup depth | 250 | Limit depth per input file |
+| Full BAQ (-D) | Enabled | Run the BAQ algorithm on all reads, not just those in suspected problematic regions |
 | Ploidy | 2 | Represent diploid genotypes |
 | Caller | Multiallelic | Allow multiple alternative alleles |
 | Output | Variant sites | Retain called variant records |
@@ -141,6 +142,14 @@ The command completed successfully and produced
 the required genotype quality field.
 
 The tested syntax was retained for reproducibility.
+
+In recent BCFtools versions the equivalent option is
+`-a GQ` (`--annotate`); `-f GQ` is the older name.
+
+Note that in BCFtools mpileup, `-D` means `--full-BAQ`.
+It is not the per-sample depth option of the former
+`samtools mpileup -D`; per-sample depth is requested with
+`-a FORMAT/DP`.
 
 ## Troubleshooting
 
